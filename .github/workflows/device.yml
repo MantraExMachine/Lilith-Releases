@@ -16,12 +16,24 @@ jobs:
       - name: Подготовить чистый Android 15
         run: |
           set -euo pipefail
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           test -c /dev/kvm
           sudo chown "$USER" /dev/kvm
           image="system-images;android-35;google_apis;x86_64"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "$image" emulator >sdk.log
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "$image" emulator platform-tools >sdk.log
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name lilith --package "$image" --device pixel_5
-          "$ANDROID_HOME/emulator/emulator" -avd lilith -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader_indirect -cores 2 -memory 3072 -partition-size 5000 -camera-back none -camera-front none >boot.log 2>&1 &
+          if ! test -s "$ANDROID_AVD_HOME/lilith.ini"; then
+            ini=$(find "$HOME" -name 'lilith.ini' | head -1)
+            cp "$ini" "$ANDROID_AVD_HOME/lilith.ini"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          adb version
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd lilith -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader -cores 2 -memory 3072 -partition-size 5000 -camera-back none -camera-front none >boot.log 2>&1 &
           echo "$!" > emulator.pid
           curl --retry 4 --retry-all-errors --retry-delay 4 --fail -L -sS "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.8.0/Lilith-Core-0.8.0.apk" -o Lilith-Core-0.8.0.apk
           echo "d494c1088ef1d141ccbc4790d860b5759ebb7ef4243d9c56f76cae10d198cb0b  Lilith-Core-0.8.0.apk" | sha256sum -c
@@ -36,7 +48,7 @@ jobs:
       - name: Диагностика
         if: always()
         run: |
-          tail -10 boot.log || true
+          tail -18 boot.log || true
           timeout 8 adb shell pm list packages | grep setapublic || true
           timeout 8 adb logcat -d -b crash | tail -65 || true
           timeout 8 adb logcat -d | grep -E 'chromium.*CONSOLE|PackageInstaller.*(fail|invalid)' | tail -30 || true
