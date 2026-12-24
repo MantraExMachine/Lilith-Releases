@@ -28,7 +28,7 @@ def choose(nodes,pattern,package=None):
 def packages():
     return set(re.findall(r'package:app\.setapublic\.(\w+)',shell('pm','list','packages','app.setapublic')))
 def focus():
-    return next((l for l in shell('dumpsys','window','windows').splitlines() if 'mCurrentFocus=' in l),'')
+    return shell('dumpsys window | grep -m1 mCurrentFocus',required=False)
 def run():
     assert 'emulator-' in adb('get-serialno') and '1' in [shell('getprop','ro.kernel.qemu'),shell('getprop','ro.boot.qemu')]
     app='app.setapublic.lilith'
@@ -38,15 +38,15 @@ def run():
     shell('appops','set',app,'REQUEST_INSTALL_PACKAGES','allow')
     shell('am','start','-W','-n',app+'/.MainActivity')
     time.sleep(11)
-    print(focus())
+    print("Core launched")
     home=ui()
     if not choose(home,r'^Компоненты$',app):
-        tap(840,224)
+        tap(420,112)
     time.sleep(1)
     view=ui()
     if not choose(view,'Установить всё',app):
         if locate(view,'^Компоненты$',app):
-            tap(520,700)
+            tap(260,346)
         else:
             raise RuntimeError('No component manager')
     expected={'lilith','dopamine','bridge','live','studio','coach'}
@@ -71,7 +71,7 @@ def run():
         shell('input','keyevent','KEYCODE_BACK')
     time.sleep(1)
     view=ui()
-    if not choose(view,r'^SETA BRIDGE',app):tap(540,2170)
+    if not choose(view,r'^SETA BRIDGE',app):tap(270,1085)
     time.sleep(3)
     print('OPEN BRIDGE',focus())
     assert 'app.setapublic.bridge/' in shell('dumpsys','activity','top').split('ACTIVITY ')[-1] or 'app.setapublic.bridge/' in focus()
@@ -79,12 +79,12 @@ def run():
     time.sleep(2)
     home=ui()
     link=locate(home,r'^SETA BRIDGE',app)
-    x,y=link[1:3] if link else (540,2170)
+    x,y=link[1:3] if link else (270,1085)
     shell('input','swipe',x,y,x,y,850)
     time.sleep(1)
     for _ in range(4):
         if choose(ui(),r'^Удалить приложение',app):break
-        shell('input','swipe',518,1900,518,410,460)
+        shell('input','swipe',259,950,259,205,460)
     else: raise RuntimeError('No management panel')
     time.sleep(1)
     assert choose(ui(),r'^Продолжить$',app)
@@ -96,6 +96,5 @@ def run():
     print('PASS Bridge launched and uninstalled through Core. Other packages preserved.')
 try:run()
 except Exception:
-    print('Focus',focus())
-    ui()
+    print("Test stopped")
     raise

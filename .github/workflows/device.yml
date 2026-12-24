@@ -31,24 +31,34 @@ jobs:
             cp "$ini" "$ANDROID_AVD_HOME/lilith.ini"
           fi
           "$ANDROID_HOME/emulator/emulator" -list-avds
+          conf=$(find "$ANDROID_AVD_HOME" -name config.ini | head -1)
+          sed -i -e 's/^hw.lcd.width *= *.*/hw.lcd.width = 540/' -e 's/^hw.lcd.height *= *.*/hw.lcd.height = 1170/' -e 's/^hw.lcd.density *= *.*/hw.lcd.density = 220/' "$conf"
           adb version
           adb start-server
-          "$ANDROID_HOME/emulator/emulator" -avd lilith -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader -cores 2 -memory 3072 -partition-size 5000 -camera-back none -camera-front none >boot.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd lilith -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader_indirect -feature -Vulkan -cores 2 -memory 2048 -partition-size 5000 -camera-back none -camera-front none >boot.log 2>&1 &
           echo "$!" > emulator.pid
           curl --retry 4 --retry-all-errors --retry-delay 4 --fail -L -sS "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.8.0/Lilith-Core-0.8.0.apk" -o Lilith-Core-0.8.0.apk
           echo "d494c1088ef1d141ccbc4790d860b5759ebb7ef4243d9c56f76cae10d198cb0b  Lilith-Core-0.8.0.apk" | sha256sum -c
           timeout 210 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
-          adb shell wm size 1080x2340
-          adb shell wm density 440
+          adb shell wm size 540x1170
+          adb shell wm density 220
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
           adb install Lilith-Core-0.8.0.apk
-      - name: Установить модули из Core, открыть и удалить Bridge
-        run: python3 -u device.py
+          adb logcat -c
+          adb logcat -v brief '*:E' >logcat.txt 2>&1 &
+          python3 -u device.py
       - name: Диагностика
         if: always()
         run: |
           tail -18 boot.log || true
+          tail -25 logcat.txt || true
+          adb devices
+          free -mh
+          df -h /
           timeout 8 adb shell pm list packages | grep setapublic || true
           timeout 8 adb logcat -d -b crash | tail -65 || true
           timeout 8 adb logcat -d | grep -E 'chromium.*CONSOLE|PackageInstaller.*(fail|invalid)' | tail -30 || true
