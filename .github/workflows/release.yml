@@ -1,13 +1,13 @@
-name: Выпустить Lilith Core 0.8.0
+name: Выпустить Lilith Core 0.8.1
 on:
   push:
-    branches: ['apk/0.8.0']
+    branches: ['apk/0.8.1']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   publish:
-    if: github.repository == 'MantraExMachine/Lilith-Releases' && github.ref == 'refs/heads/apk/0.8.0'
+    if: github.repository == 'MantraExMachine/Lilith-Releases' && github.ref == 'refs/heads/apk/0.8.1'
     runs-on: ubuntu-latest
     timeout-minutes: 18
     permissions:
@@ -19,9 +19,13 @@ jobs:
       - name: Восстановить сборку и проверить подписи
         run: |
           set -euo pipefail
-          cat parts/part-*.bin > Lilith-Core-0.8.0.apk
+          curl --retry 5 --retry-all-errors --retry-delay 4 --fail -LsS --proto '=https' --proto-redir '=https' \
+            https://github.com/MantraExMachine/Lilith-Releases/releases/download/v0.8.0/Lilith-Core-0.8.0.apk -o old.apk
+          echo "d494c1088ef1d141ccbc4790d860b5759ebb7ef4243d9c56f76cae10d198cb0b  old.apk" | sha256sum -c
+          sha256sum --check UPDATE
+          python3 restore.py
           sha256sum --check SHA256SUMS
-          python3 unpack.py Lilith-Core-0.8.0.apk --out dist
+          python3 unpack.py Lilith-Core-0.8.1.apk --out dist
           cmp dist/seta-catalog.json seta-catalog.json
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
@@ -38,10 +42,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view v0.8.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v0.8.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Релиз уже существует. Перезапись отключена."
           else
-            gh release create v0.8.0 dist/*.apk dist/seta-catalog.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Lilith Core 0.8.0 · Android" --notes "Установите один файл Lilith-Core-0.8.0.apk. Игра и четыре модуля уже внутри. В Core откройте «Компоненты» и подтвердите установку выбранных приложений в Android. Аккаунт GitHub не нужен. Версия 0.8 ставится рядом с 0.4 без переноса данных."
+            gh release create v0.8.1 dist/*.apk dist/seta-catalog.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Дофамин · Первый эфир | Lilith Core 0.8.1" --notes-file NOTES.md --latest
           fi
       - name: Проверить публичную загрузку без учётных данных
         run: |
@@ -53,5 +57,5 @@ jobs:
             echo "OK $(basename "$2")"
           }
           get "$base/latest/download/seta-catalog.json" dist/seta-catalog.json
-          for apk in dist/*.apk; do get "$base/download/v0.8.0/$(basename "$apk")" "$apk"; done
-          get "$base/latest/download/Lilith-Core-0.8.0.apk" dist/Lilith-Core-0.8.0.apk
+          for apk in dist/*.apk; do get "$base/download/v0.8.1/$(basename "$apk")" "$apk"; done
+          get "$base/latest/download/Lilith-Core-0.8.1.apk" dist/Lilith-Core-0.8.1.apk
