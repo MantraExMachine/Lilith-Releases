@@ -23,9 +23,14 @@ jobs:
           sha256sum --check SHA256SUMS
           python3 unpack.py Lilith-Core-0.8.0.apk --out dist
           cmp dist/seta-catalog.json seta-catalog.json
-          SIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          SIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          if [[ ! -x "$SIGNER" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
+          fi
           for apk in dist/*.apk; do
-            "$SIGNER" verify --print-certs "$apk" > check.txt
+            "$SIGNER" verify --verbose --print-certs "$apk" | tee check.txt
             grep -Fx 'Signer #1 certificate SHA-256 digest: f8725f6ff6687011bd94f2c22ff7c8295556d43ec340fb9bf488c6f0618d2e34' check.txt
           done
       - name: Опубликовать семь проверенных файлов
