@@ -1,8 +1,10 @@
 # Lilith Core
 
-[Скачать Lilith Core для Android](https://github.com/MantraExMachine/Lilith-Releases/releases/latest/download/Lilith-Core-0.8.0.apk) · [Все выпуски](https://github.com/MantraExMachine/Lilith-Releases/releases)
+[Скачать Lilith Core для Android](https://github.com/MantraExMachine/Lilith-Releases/releases/download/v0.8.0/Lilith-Core-0.8.0.apk) · [Все выпуски](https://github.com/MantraExMachine/Lilith-Releases/releases)
 
 **Android 9 и новее** · Русский интерфейс · Без аккаунта GitHub
+
+![Lilith Core до установки, очередь Live и готовые приложения](Lilith-Core-0.8.0-UI.png)
 
 Установи один APK. Открой Lilith Core 0.8 и нажми стрелку загрузки в правом верхнем углу. Выбери приложение или «Установить всё». Для установки из Core Android может запросить разрешение. Вернись в Core и подтверди каждый пакет. Для первой установки всех компонентов интернет не нужен.
 
@@ -19,3 +21,11 @@
 Серия 0.8 устанавливается рядом с 0.4. Старая установка и её данные остаются отдельно. Для перехода сохрани проекты в старой версии, затем импортируй их в новую. Автоматического переноса старых сохранений нет.
 
 Выпуски содержат подписанные APK и [каталог обновлений](https://github.com/MantraExMachine/Lilith-Releases/releases/latest/download/seta-catalog.json). Установщик сверяет название пакета, версию, размер, SHA-256 и сертификат. Устанавливай Core из раздела Releases.
+
+#### Проверка Lilith Core 0.8.0
+
+Файл `Lilith-Core-0.8.0.apk` весит 183 557 138 байт. SHA-256 файла
+
+```text
+d494c1088ef1d141ccbc4790d860b5759ebb7ef4243d9c56f76cae10d198cb0b
+```
