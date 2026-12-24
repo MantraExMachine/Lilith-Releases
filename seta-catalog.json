@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "components": {
+    "dopamine": {
+      "packageName": "app.setapublic.dopamine",
+      "versionCode": 8,
+      "version": "0.8.0",
+      "tag": "v0.8.0",
+      "asset": "Dopamine-0.8.0.apk",
+      "bytes": 169439115,
+      "sha256": "eddf5784bd3cd71a957d222f451091b2685430665f8afc4a1ca341de11d04080"
+    },
+    "live": {
+      "packageName": "app.setapublic.live",
+      "versionCode": 8,
+      "version": "0.8.0",
+      "tag": "v0.8.0",
+      "asset": "SETA-Live-0.8.0.apk",
+      "bytes": 169591339,
+      "sha256": "58527704346d2b83171aa47058b7485834756cca2a1bf0e8cd4863bd87e053f1"
+    },
+    "bridge": {
+      "packageName": "app.setapublic.bridge",
+      "versionCode": 8,
+      "version": "0.8.0",
+      "tag": "v0.8.0",
+      "asset": "SETA-Bridge-0.8.0.apk",
+      "bytes": 165129,
+      "sha256": "0c8dcb46a7987463940b251bba376cb03d0de0a181341fc50f013fd0b70c1a14"
+    },
+    "studio": {
+      "packageName": "app.setapublic.studio",
+      "versionCode": 8,
+      "version": "0.8.0",
+      "tag": "v0.8.0",
+      "asset": "SETA-Studio-0.8.0.apk",
+      "bytes": 77564692,
+      "sha256": "6661cababd97dbfde15dc5febad7a94fbc23125af04bd33921c9ac9b1fe30d4f"
+    },
+    "coach": {
+      "packageName": "app.setapublic.coach",
+      "versionCode": 8,
+      "version": "0.8.0",
+      "tag": "v0.8.0",
+      "asset": "SETA-Coach-0.8.0.apk",
+      "bytes": 184667869,
+      "sha256": "d7d76ec82e8482f8a60c09705dee62da80b955831dc5fe8bc31826c6a57678ea"
+    },
+    "core": {
+      "packageName": "app.setapublic.lilith",
+      "versionCode": 8,
+      "version": "0.8.0",
+      "tag": "v0.8.0",
+      "asset": "Lilith-Core-0.8.0.apk",
+      "bytes": 183557138,
+      "sha256": "d494c1088ef1d141ccbc4790d860b5759ebb7ef4243d9c56f76cae10d198cb0b"
+    }
+  }
+}
