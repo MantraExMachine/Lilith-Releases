@@ -1,0 +1,43 @@
+name: Проверка Core в эмуляторе Android 15
+on:
+  push:
+    branches: ['qa/android-080']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Подготовить чистый Android 15
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo chown "$USER" /dev/kvm
+          image="system-images;android-35;google_apis;x86_64"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "$image" emulator >sdk.log
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name lilith --package "$image" --device pixel_5
+          "$ANDROID_HOME/emulator/emulator" -avd lilith -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader_indirect -cores 2 -memory 3072 -partition-size 5000 -camera-back none -camera-front none >boot.log 2>&1 &
+          echo "$!" > emulator.pid
+          curl --retry 4 --retry-all-errors --retry-delay 4 --fail -L -sS "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.8.0/Lilith-Core-0.8.0.apk" -o Lilith-Core-0.8.0.apk
+          echo "d494c1088ef1d141ccbc4790d860b5759ebb7ef4243d9c56f76cae10d198cb0b  Lilith-Core-0.8.0.apk" | sha256sum -c
+          timeout 210 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb shell wm size 1080x2340
+          adb shell wm density 440
+          adb install Lilith-Core-0.8.0.apk
+      - name: Установить модули из Core, открыть и удалить Bridge
+        run: python3 -u device.py
+      - name: Диагностика
+        if: always()
+        run: |
+          tail -10 boot.log || true
+          timeout 8 adb shell pm list packages | grep setapublic || true
+          timeout 8 adb logcat -d -b crash | tail -65 || true
+          timeout 8 adb logcat -d | grep -E 'chromium.*CONSOLE|PackageInstaller.*(fail|invalid)' | tail -30 || true
+          timeout 5 adb emu kill || true
