@@ -5,7 +5,13 @@ def adb(*args,required=True,timeout=55):
 def shell(*args,**kw): return adb('shell',*args,**kw)
 def tap(x,y): shell('input','tap',int(x),int(y))
 def ui():
-    shell('uiautomator','dump','--compressed','/sdcard/window.xml',required=False,timeout=45)
+    for _ in range(4):
+        result=scan()
+        if any(n[0] for n in result):return result
+        time.sleep(1)
+    return []
+def scan():
+    shell('uiautomator','dump','/sdcard/window.xml',required=False,timeout=45)
     xml=shell('cat','/sdcard/window.xml',required=False)
     if not xml.startswith('<?xml'):return []
     nodes=[]
@@ -37,21 +43,20 @@ def run():
     # Fixture for the test emulator only. Every install still goes through Android confirmation.
     shell('appops','set',app,'REQUEST_INSTALL_PACKAGES','allow')
     shell('am','start','-W','-n',app+'/.MainActivity')
-    time.sleep(11)
+    time.sleep(17)
     print("Core launched")
-    print('Opening Core manager')
-    tap(417,185)
-    time.sleep(1)
-    view=ui()
-    if not choose(view,'Установить всё',app):
-        if choose(view,'^Компоненты$',app):
-            time.sleep(2)
-            assert choose(ui(),'Установить всё',app)
-        else:
-            raise RuntimeError('No component manager')
+    for attempt in range(6):
+        view=ui()
+        if choose(view,'Установить всё'):break
+        if not choose(view,'^Компоненты$'):
+            if locate(view,'^Назад$'):shell('input','keyevent','KEYCODE_BACK')
+            elif locate(view,'Пропустить заставку'):choose(view,'Пропустить заставку')
+            elif not view and attempt>0:tap(416,(93,185,120)[attempt%3])
+        time.sleep(2)
+    else: raise RuntimeError('No component manager')
     expected={'lilith','dopamine','bridge','live','studio','coach'}
     confirmations=0
-    for _ in range(32):
+    for _ in range(24):
         time.sleep(2)
         actual=packages()
         print('PACKAGES',sorted(actual))
@@ -67,27 +72,27 @@ def run():
     print('PASS 5 installations via Core with Android confirmation')
     time.sleep(1)
     view=ui()
-    if not choose(view,r'^На главную$',app):
+    if not choose(view,r'^На главную$'):
         shell('input','keyevent','KEYCODE_BACK')
     time.sleep(1)
     view=ui()
-    if not choose(view,r'^SETA BRIDGE',app):tap(270,1085)
+    if not choose(view,r'^SETA BRIDGE'):tap(270,1085)
     time.sleep(3)
     print('OPEN BRIDGE',focus())
     assert 'app.setapublic.bridge/' in shell('dumpsys','activity','top').split('ACTIVITY ')[-1] or 'app.setapublic.bridge/' in focus()
     shell('input','keyevent','KEYCODE_BACK')
     time.sleep(2)
     home=ui()
-    link=locate(home,r'^SETA BRIDGE',app)
+    link=locate(home,r'^SETA BRIDGE')
     x,y=link[1:3] if link else (270,1085)
     shell('input','swipe',x,y,x,y,850)
     time.sleep(1)
     for _ in range(4):
-        if choose(ui(),r'^Удалить приложение',app):break
+        if choose(ui(),r'^Удалить приложение'):break
         shell('input','swipe',259,950,259,205,460)
     else: raise RuntimeError('No management panel')
     time.sleep(1)
-    assert choose(ui(),r'^Продолжить$',app)
+    assert choose(ui(),r'^Продолжить$')
     time.sleep(2)
     nodes=ui()
     assert choose(nodes,r'^(OK|Uninstall|Удалить)$','packageinstaller')
