@@ -1,11 +1,11 @@
 """Run only on a fresh workflow emulator with the signed Core pre-installed."""
 import os, re, subprocess, time, xml.etree.ElementTree as ET
-def adb(*args,required=True,timeout=22):
+def adb(*args,required=True,timeout=55):
     return subprocess.run(['adb',*map(str,args)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=timeout,check=required).stdout.strip()
 def shell(*args,**kw): return adb('shell',*args,**kw)
 def tap(x,y): shell('input','tap',int(x),int(y))
 def ui():
-    shell('uiautomator','dump','--compressed','/sdcard/window.xml',required=False,timeout=25)
+    shell('uiautomator','dump','--compressed','/sdcard/window.xml',required=False,timeout=45)
     xml=shell('cat','/sdcard/window.xml',required=False)
     if not xml.startswith('<?xml'):return []
     nodes=[]
@@ -22,7 +22,7 @@ def locate(nodes,pattern,package=None):
 def choose(nodes,pattern,package=None):
     n=locate(nodes,pattern,package)
     if not n:return False
-    print('TAP',n[:4])
+    print('TAP',n[:4],flush=True)
     tap(n[1],n[2])
     return True
 def packages():
@@ -39,14 +39,14 @@ def run():
     shell('am','start','-W','-n',app+'/.MainActivity')
     time.sleep(11)
     print("Core launched")
-    home=ui()
-    if not choose(home,r'^Компоненты$',app):
-        tap(420,112)
+    print('Opening Core manager')
+    tap(417,185)
     time.sleep(1)
     view=ui()
     if not choose(view,'Установить всё',app):
-        if locate(view,'^Компоненты$',app):
-            tap(260,346)
+        if choose(view,'^Компоненты$',app):
+            time.sleep(2)
+            assert choose(ui(),'Установить всё',app)
         else:
             raise RuntimeError('No component manager')
     expected={'lilith','dopamine','bridge','live','studio','coach'}
@@ -54,7 +54,7 @@ def run():
     for _ in range(32):
         time.sleep(2)
         actual=packages()
-        print('PACKAGES',sorted(actual),focus())
+        print('PACKAGES',sorted(actual))
         if actual==expected:break
         nodes=ui()
         if choose(nodes,r'^(Install|Установить)$','packageinstaller'):

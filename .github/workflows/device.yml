@@ -1,4 +1,4 @@
-name: Проверка Core в эмуляторе Android 15
+name: Проверка Core в эмуляторе Android 14
 on:
   push:
     branches: ['qa/android-080']
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Подготовить чистый Android 15
+      - name: Подготовить чистый Android 14
         run: |
           set -euo pipefail
           export ANDROID_USER_HOME="$HOME/.android"
@@ -23,7 +23,7 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           test -c /dev/kvm
           sudo chown "$USER" /dev/kvm
-          image="system-images;android-35;google_apis;x86_64"
+          image="system-images;android-34;google_apis;x86_64"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "$image" emulator platform-tools >sdk.log
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --force --name lilith --package "$image" --device pixel_5
           if ! test -s "$ANDROID_AVD_HOME/lilith.ini"; then
@@ -35,7 +35,7 @@ jobs:
           sed -i -e 's/^hw.lcd.width *= *.*/hw.lcd.width = 540/' -e 's/^hw.lcd.height *= *.*/hw.lcd.height = 1170/' -e 's/^hw.lcd.density *= *.*/hw.lcd.density = 220/' "$conf"
           adb version
           adb start-server
-          "$ANDROID_HOME/emulator/emulator" -avd lilith -no-window -no-boot-anim -no-snapshot -no-audio -gpu swiftshader_indirect -feature -Vulkan -cores 2 -memory 2048 -partition-size 5000 -camera-back none -camera-front none >boot.log 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd lilith -no-window -no-boot-anim -no-snapshot -no-audio -gpu software -feature -Vulkan -cores 4 -memory 4096 -partition-size 5000 -camera-back none -camera-front none >boot.log 2>&1 &
           echo "$!" > emulator.pid
           curl --retry 4 --retry-all-errors --retry-delay 4 --fail -L -sS "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.8.0/Lilith-Core-0.8.0.apk" -o Lilith-Core-0.8.0.apk
           echo "d494c1088ef1d141ccbc4790d860b5759ebb7ef4243d9c56f76cae10d198cb0b  Lilith-Core-0.8.0.apk" | sha256sum -c
@@ -49,13 +49,15 @@ jobs:
           adb shell settings put global animator_duration_scale 0
           adb install Lilith-Core-0.8.0.apk
           adb logcat -c
-          adb logcat -v brief '*:E' >logcat.txt 2>&1 &
+          adb logcat -v brief 'ActivityTaskManager:I' 'PackageManager:I' 'PackageInstaller:I' 'chromium:W' 'AndroidRuntime:E' '*:S' >logcat.txt 2>&1 &
+          sleep 7
           python3 -u device.py
       - name: Диагностика
         if: always()
         run: |
           tail -18 boot.log || true
-          tail -25 logcat.txt || true
+          tail -45 logcat.txt || true
+          ps -eo pid,stat,pcpu,rss,comm | grep -E 'qemu|emulator|adb' || true
           adb devices
           free -mh
           df -h /
