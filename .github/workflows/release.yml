@@ -1,13 +1,13 @@
-name: Выпустить Lilith Core 0.8.0
+name: Выпустить Дофамин и SETA Live 0.8.4
 on:
   push:
-    branches: ['apk/0.8.0']
+    branches: ['apk/0.8.4']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   publish:
-    if: github.repository == 'MantraExMachine/Lilith-Releases' && github.ref == 'refs/heads/apk/0.8.0'
+    if: github.repository == 'MantraExMachine/Lilith-Releases' && github.ref == 'refs/heads/apk/0.8.4'
     runs-on: ubuntu-latest
     timeout-minutes: 18
     permissions:
@@ -19,10 +19,20 @@ jobs:
       - name: Восстановить сборку и проверить подписи
         run: |
           set -euo pipefail
-          cat parts/part-*.bin > Lilith-Core-0.8.0.apk
+          mkdir dist
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v0.8.1"
+          download_previous() {
+            curl --retry 5 --retry-all-errors --retry-delay 4 --fail -LsS --proto '=https' --proto-redir '=https' "$base/$1" -o "$2"
+          }
+          download_previous Dopamine-0.8.1.apk dopamine.apk
+          download_previous SETA-Live-0.8.1.apk live.apk
+          sha256sum --check UPDATE
+          python3 restore.py
+          for name in Lilith-Core-0.8.1.apk SETA-Bridge-0.8.0.apk SETA-Coach-0.8.1.apk SETA-Studio-0.8.0.apk; do
+            download_previous "$name" "dist/$name"
+          done
+          cp seta-catalog.json Dopamine-Media.zip dist/
           sha256sum --check SHA256SUMS
-          python3 unpack.py Lilith-Core-0.8.0.apk --out dist
-          cmp dist/seta-catalog.json seta-catalog.json
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           SIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
@@ -30,18 +40,19 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"
           fi
           for apk in dist/*.apk; do
+            "${SIGNER%/*}/zipalign" -c 4 "$apk"
             "$SIGNER" verify --verbose --print-certs "$apk" | tee check.txt
             grep -Fx 'Signer #1 certificate SHA-256 digest: f8725f6ff6687011bd94f2c22ff7c8295556d43ec340fb9bf488c6f0618d2e34' check.txt
           done
-      - name: Опубликовать семь проверенных файлов
+      - name: Опубликовать приложения, каталог и папки медиатеки
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view v0.8.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v0.8.4 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Релиз уже существует. Перезапись отключена."
           else
-            gh release create v0.8.0 dist/*.apk dist/seta-catalog.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Lilith Core 0.8.0 · Android" --notes "Установите один файл Lilith-Core-0.8.0.apk. Игра и четыре модуля уже внутри. В Core откройте «Компоненты» и подтвердите установку выбранных приложений в Android. Аккаунт GitHub не нужен. Версия 0.8 ставится рядом с 0.4 без переноса данных."
+            gh release create v0.8.4 dist/*.apk dist/seta-catalog.json dist/Dopamine-Media.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Дофамин и SETA Live 0.8.4 · Полночь" --notes-file NOTES.md --latest
           fi
       - name: Проверить публичную загрузку без учётных данных
         run: |
@@ -53,5 +64,6 @@ jobs:
             echo "OK $(basename "$2")"
           }
           get "$base/latest/download/seta-catalog.json" dist/seta-catalog.json
-          for apk in dist/*.apk; do get "$base/download/v0.8.0/$(basename "$apk")" "$apk"; done
-          get "$base/latest/download/Lilith-Core-0.8.0.apk" dist/Lilith-Core-0.8.0.apk
+          get "$base/download/v0.8.4/Dopamine-Media.zip" dist/Dopamine-Media.zip
+          for apk in dist/*.apk; do get "$base/download/v0.8.4/$(basename "$apk")" "$apk"; done
+          get "$base/latest/download/Lilith-Core-0.8.1.apk" dist/Lilith-Core-0.8.1.apk
