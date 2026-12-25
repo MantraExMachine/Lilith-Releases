@@ -1,13 +1,13 @@
-name: Выпустить Lilith Core 0.8.1
+name: Выпустить Дофамин 0.8.2
 on:
   push:
-    branches: ['apk/0.8.1']
+    branches: ['apk/0.8.2']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   publish:
-    if: github.repository == 'MantraExMachine/Lilith-Releases' && github.ref == 'refs/heads/apk/0.8.1'
+    if: github.repository == 'MantraExMachine/Lilith-Releases' && github.ref == 'refs/heads/apk/0.8.2'
     runs-on: ubuntu-latest
     timeout-minutes: 18
     permissions:
@@ -19,14 +19,19 @@ jobs:
       - name: Восстановить сборку и проверить подписи
         run: |
           set -euo pipefail
-          curl --retry 5 --retry-all-errors --retry-delay 4 --fail -LsS --proto '=https' --proto-redir '=https' \
-            https://github.com/MantraExMachine/Lilith-Releases/releases/download/v0.8.0/Lilith-Core-0.8.0.apk -o old.apk
-          echo "d494c1088ef1d141ccbc4790d860b5759ebb7ef4243d9c56f76cae10d198cb0b  old.apk" | sha256sum -c
+          mkdir dist
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v0.8.1"
+          download_previous() {
+            curl --retry 5 --retry-all-errors --retry-delay 4 --fail -LsS --proto '=https' --proto-redir '=https' "$base/$1" -o "$2"
+          }
+          download_previous Dopamine-0.8.1.apk old.apk
           sha256sum --check UPDATE
           python3 restore.py
+          for name in Lilith-Core-0.8.1.apk SETA-Bridge-0.8.0.apk SETA-Coach-0.8.1.apk SETA-Live-0.8.1.apk SETA-Studio-0.8.0.apk; do
+            download_previous "$name" "dist/$name"
+          done
+          cp seta-catalog.json dist/
           sha256sum --check SHA256SUMS
-          python3 unpack.py Lilith-Core-0.8.1.apk --out dist
-          cmp dist/seta-catalog.json seta-catalog.json
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           SIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
@@ -42,10 +47,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view v0.8.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v0.8.2 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Релиз уже существует. Перезапись отключена."
           else
-            gh release create v0.8.1 dist/*.apk dist/seta-catalog.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Дофамин · Первый эфир | Lilith Core 0.8.1" --notes-file NOTES.md --latest
+            gh release create v0.8.2 dist/*.apk dist/seta-catalog.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Дофамин 0.8.2 · По требованию" --notes-file NOTES.md --latest
           fi
       - name: Проверить публичную загрузку без учётных данных
         run: |
@@ -57,5 +62,5 @@ jobs:
             echo "OK $(basename "$2")"
           }
           get "$base/latest/download/seta-catalog.json" dist/seta-catalog.json
-          for apk in dist/*.apk; do get "$base/download/v0.8.1/$(basename "$apk")" "$apk"; done
+          for apk in dist/*.apk; do get "$base/download/v0.8.2/$(basename "$apk")" "$apk"; done
           get "$base/latest/download/Lilith-Core-0.8.1.apk" dist/Lilith-Core-0.8.1.apk
