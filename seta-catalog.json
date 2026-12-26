@@ -3,18 +3,18 @@
   "components": {
     "dopamine": {
       "packageName": "app.setapublic.dopamine",
-      "versionCode": 15,
-      "version": "0.8.6",
-      "tag": "v0.8.6",
-      "asset": "Dopamine-0.8.6.apk",
-      "bytes": 174258726,
-      "sha256": "e3875a221799dbbefd27427811ad66196b5fe9ddb11b3dff4831fa72ae363804"
+      "versionCode": 16,
+      "version": "0.8.7",
+      "tag": "v0.8.7",
+      "asset": "Dopamine-0.8.7.apk",
+      "bytes": 182235537,
+      "sha256": "ae4329c847f0695663528afc2a79869d20903241733667bd9a6ff45ed9aec64a"
     },
     "live": {
       "packageName": "app.setapublic.live",
       "versionCode": 12,
       "version": "0.8.4",
-      "tag": "v0.8.6",
+      "tag": "v0.8.7",
       "asset": "SETA-Live-0.8.4.apk",
       "bytes": 171714653,
       "sha256": "af68e47dab851dea484fec9699abc5b73e4bf27a85a9571a153614284065e1b6"
@@ -23,7 +23,7 @@
       "packageName": "app.setapublic.bridge",
       "versionCode": 8,
       "version": "0.8.0",
-      "tag": "v0.8.6",
+      "tag": "v0.8.7",
       "asset": "SETA-Bridge-0.8.0.apk",
       "bytes": 165129,
       "sha256": "0c8dcb46a7987463940b251bba376cb03d0de0a181341fc50f013fd0b70c1a14"
@@ -32,7 +32,7 @@
       "packageName": "app.setapublic.studio",
       "versionCode": 8,
       "version": "0.8.0",
-      "tag": "v0.8.6",
+      "tag": "v0.8.7",
       "asset": "SETA-Studio-0.8.0.apk",
       "bytes": 77564692,
       "sha256": "6661cababd97dbfde15dc5febad7a94fbc23125af04bd33921c9ac9b1fe30d4f"
@@ -41,7 +41,7 @@
       "packageName": "app.setapublic.coach",
       "versionCode": 9,
       "version": "0.8.1",
-      "tag": "v0.8.6",
+      "tag": "v0.8.7",
       "asset": "SETA-Coach-0.8.1.apk",
       "bytes": 184839901,
       "sha256": "856302883109db8aaa7ea669a79e795f207751c2bb4b35fbba08d47c8ec5e2aa"
@@ -50,7 +50,7 @@
       "packageName": "app.setapublic.lilith",
       "versionCode": 9,
       "version": "0.8.1",
-      "tag": "v0.8.6",
+      "tag": "v0.8.7",
       "asset": "Lilith-Core-0.8.1.apk",
       "bytes": 185245754,
       "sha256": "4cc023a6dd838a74d1084dbe38d7f19c4f65c0ebe7686bfd5971e08165c917f5"
