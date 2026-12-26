@@ -1,4 +1,4 @@
-"""Restore signed Dopamine 0.8.7 from the public 0.8.6 APK, without a signing key."""
+"""Restore signed Dopamine 0.8.8 from the public 0.8.7 APK, without a signing key."""
 import argparse
 import hashlib
 import subprocess
@@ -7,7 +7,7 @@ from pathlib import Path
 import struct
 from zipfile import ZipFile
 
-BASE_HASH = "e3875a221799dbbefd27427811ad66196b5fe9ddb11b3dff4831fa72ae363804"
+BASE_HASH = "ae4329c847f0695663528afc2a79869d20903241733667bd9a6ff45ed9aec64a"
 MAX_SIZE = 256 << 20
 
 
@@ -67,9 +67,9 @@ def restore_delta(base, patch, apk):
 
 
 MEDIA_HASH = '1e42fc87fc988c8908d8bcd31c6f2b7a565bd5bac192320aa4c4f71d48a8b622'
-GAME = 'Dopamine-0.8.7.apk'
+GAME = 'Dopamine-0.8.8.apk'
 MODULES = {
-    'dopamine': ('dopamine', '0.8.7', 16, GAME),
+    'dopamine': ('dopamine', '0.8.8', 17, GAME),
     'live': ('live', '0.8.4', 12, 'SETA-Live-0.8.4.apk'),
     'bridge': ('bridge', '0.8.0', 8, 'SETA-Bridge-0.8.0.apk'),
     'studio': ('studio', '0.8.0', 8, 'SETA-Studio-0.8.0.apk'),
@@ -88,7 +88,7 @@ def check_release(dist, aapt):
         path = dist / name
         package = 'app.setapublic.' + suffix
         entry = catalog['components'][key]
-        need(entry == dict(packageName=package, versionCode=code, version=version, tag='v0.8.7',
+        need(entry == dict(packageName=package, versionCode=code, version=version, tag='v0.8.8',
                            asset=name, bytes=path.stat().st_size, sha256=digest(path)), 'Catalog mismatch ' + name)
         info = subprocess.check_output([aapt, 'dump', 'badging', path], text=True)
         for token in (f"package: name='{package}'", f"versionCode='{code}'", f"versionName='{version}'"):
@@ -112,7 +112,7 @@ if __name__ == '__main__':
     else:
         base, delta = Path('dopamine.apk'), Path('update-dopamine.zip')
         output = dist / GAME
-        need(digest(base) == BASE_HASH, 'Wrong 0.8.6 input for dopamine')
+        need(digest(base) == BASE_HASH, 'Wrong 0.8.7 input for dopamine')
         dist.mkdir(exist_ok=True)
         restore_delta(base, delta, output)
         entry = json.loads(Path('seta-catalog.json').read_bytes())['components']['dopamine']

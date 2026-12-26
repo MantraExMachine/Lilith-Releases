@@ -1,17 +1,17 @@
-name: Дофамин 0.8.7 · Север
+name: Дофамин 0.8.8 · Сумерки
 on:
   push:
-    branches: ['apk/0.8.7']
+    branches: ['apk/0.8.8']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: release-dopamine-087
+  group: release-dopamine-088
   cancel-in-progress: false
 
 jobs:
   publish:
-    if: github.repository == 'MantraExMachine/Lilith-Releases' && github.ref == 'refs/heads/apk/0.8.7'
+    if: github.repository == 'MantraExMachine/Lilith-Releases' && github.ref == 'refs/heads/apk/0.8.8'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -25,11 +25,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir dist
-          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v0.8.6"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v0.8.7"
           get_previous() {
             curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 4 --proto '=https' --proto-redir '=https' "$base/$1" -o "$2"
           }
-          get_previous Dopamine-0.8.6.apk dopamine.apk
+          get_previous Dopamine-0.8.7.apk dopamine.apk
           cat update.00 update.01 update.02 > update-dopamine.zip
           sha256sum --strict --check UPDATE
           python3 restore.py
@@ -57,12 +57,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view v0.8.7 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view v0.8.8 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Релиз уже существует. Перезапись отключена."
           else
             previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
-            [[ "$previous" == v0.8.6 ]] || { echo "Изменился последний выпуск. Проверьте версии перед публикацией."; exit 1; }
-            gh release create v0.8.7 dist/*.apk dist/seta-catalog.json dist/Dopamine-Media.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Дофамин 0.8.7 · Север" --notes-file NOTES.md --latest
+            [[ "$previous" == v0.8.7 ]] || { echo "Изменился последний выпуск. Проверьте версии перед публикацией."; exit 1; }
+            gh release create v0.8.8 dist/*.apk dist/seta-catalog.json dist/Dopamine-Media.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Дофамин 0.8.8 · Сумерки" --notes-file NOTES.md --latest
           fi
 
       - name: Сверить публичные загрузки и адреса лаунчера
@@ -81,5 +81,5 @@ jobs:
             return 1
           }
           get "$base/latest/download/seta-catalog.json" dist/seta-catalog.json
-          for file in dist/*; do get "$base/download/v0.8.7/$(basename "$file")" "$file"; done
+          for file in dist/*; do get "$base/download/v0.8.8/$(basename "$file")" "$file"; done
           get "$base/latest/download/Lilith-Core-0.8.1.apk" dist/Lilith-Core-0.8.1.apk
